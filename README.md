@@ -1,11 +1,24 @@
 # Ren Transformer
 
+[Download Ren Transformer](https://github.com/javelinmaxx/J-SONIC-RenTransformer/releases/latest) · [Suite](https://github.com/javelinmaxx/J-SONIC-Processor-Suite) · [Build guide](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/docs/BUILDING.md)
+
+Build this project in the suite at `projects/RenTransformer`. The parent checkout provides
+JUCE, shared DSP and UI components, and plugin versions. Run build commands from
+the suite root.
+
+```sh
+git clone --recurse-submodules --shallow-submodules --depth 1 https://github.com/javelinmaxx/J-SONIC-Processor-Suite.git
+cd J-SONIC-Processor-Suite
+cmake -S projects/RenTransformer -B build/RenTransformer -DCMAKE_BUILD_TYPE=Release
+cmake --build build/RenTransformer --config Release --target RenTransformer_VST3
+```
+
 Ren Transformer isolates Yinyang Compressor's transformer and output controls in
 an independent J-SONIC plugin, with the copper panels, amber knobs,
 one-sentence hover hints, and 50–120% scalable editor. The compact 444 × 366
 interface groups Core Drive, DC Bias and the three-way Material switch above Response, Mix and Output.
 
-![Ren Transformer editor](../../docs/ui-refresh/RenTransformer.png)
+![Ren Transformer editor](https://raw.githubusercontent.com/javelinmaxx/J-SONIC-Processor-Suite/master/docs/ui-refresh/RenTransformer.png)
 
 The DSP directly includes Yinyang's `OversampledTransformer`: 4× oversampling,
 magnetic hysteresis, frequency-dependent transformer response, and DC bias.
