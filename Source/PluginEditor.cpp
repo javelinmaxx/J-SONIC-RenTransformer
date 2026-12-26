@@ -1,5 +1,4 @@
 #include "PluginEditor.h"
-#include "../../Shared/EditorScaling.h"
 #include "../../Shared/EditorTooltips.h"
 #include "../../Shared/PerceptualPanelPalette.h"
 using namespace stageStyle;
@@ -46,7 +45,11 @@ RenTransformerEditor::RenTransformerEditor (RenTransformerProcessor& p) : AudioP
     material.setTooltip ("Select the core saturation and magnetic memory profile.");
     addAndMakeVisible (material);
     materialAttachment = std::make_unique<State::SliderAttachment> (p.parameters, "material", material);
-    editorScaling::enable (*this, designWidth, designHeight);
+    folding.enable (*this, p.parameters, designWidth, designHeight,
+    {
+        { "MAGNETIC CORE", {16,82,412,128} },
+        { "RESPONSE / OUTPUT", {16,222,412,128}, 0, 6, true }
+    });
     gpu.attach (*this);
     dimmer.attach (*this, p.parameters, &bypass);
 }
@@ -61,7 +64,7 @@ void RenTransformerEditor::resized()
         labels[i].setBounds (x,y,92,16);
         sliders[i].setBounds (x,y+16,92,82);
     }
-    const auto scale = editorScaling::transform (*this, designWidth, designHeight);
+    const auto scale = folding.scale();
     comparison.setBounds (16, 52, designWidth - 32, suitePresets::Strip::barHeight);
     comparison.setTransform (scale);
     titleHint.setTransform (scale);
@@ -70,12 +73,17 @@ void RenTransformerEditor::resized()
     material.setTransform (scale);
     for (auto& slider : sliders) slider.setTransform (scale);
     for (auto& label : labels) label.setTransform (scale);
+    folding.layout();
 }
 void RenTransformerEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
+    folding.paint (g, [&] { paintContent (g); });
+}
+
+void RenTransformerEditor::paintContent (juce::Graphics& g)
+{
     g.saveState();
-    g.addTransform (editorScaling::transform (*this, designWidth, designHeight));
     g.setGradientFill (juce::ColourGradient (background.brighter (0.015f), 0, 0,
                                             background.darker (0.06f), 0, designHeight, false));
     g.fillRect (0, 0, designWidth, designHeight);
